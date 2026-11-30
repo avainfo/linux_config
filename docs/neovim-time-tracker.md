@@ -1,6 +1,6 @@
 # Neovim coding time
 
-Time tracking starts automatically when you use a named local file. No account,
+Time tracking starts automatically when you use a named local file or browse a local directory with Oil. No account,
 external plugin or database executable is required.
 
 | Shortcut | Report |
@@ -14,9 +14,11 @@ and `:TimeTracker today`. Press `q` or Escape to close the report.
 
 The statusline displays today's time and the all-time total for the buffer's
 project. Projects are identified by their canonical Git root, then common build
-markers, then the working directory or file's parent.
+markers, then the working directory or file's parent (the browsed directory for Oil).
+Local Oil buffers share the same project counter as source files, including
+navigation, file creation, renaming and moving entries.
 
-The tracker records activity from typed keys in file buffers, with a two-minute
+The tracker records activity from typed keys in file and local Oil buffers, with a two-minute
 idle grace period. Focus loss and Neovim suspension stop tracking immediately
 when those events are delivered (tmux focus-events is enabled). Delayed or
 discontinuous heartbeats are discarded to avoid counting system sleep.

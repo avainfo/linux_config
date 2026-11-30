@@ -92,16 +92,31 @@ function M.summarize(by_project, day)
 	return result, M.duration(all, day), M.duration(all)
 end
 
-local function project_for(buf)
+function M.project_for(buf)
 	local name = vim.api.nvim_buf_get_name(buf)
-	if vim.bo[buf].buftype ~= "" or name == "" or name:match("^%a[%w+.-]*://") then
+	local is_oil = vim.startswith(name, "oil://")
+	if is_oil then
+		-- Oil's local adapter uses oil:///absolute/path/; remote adapters use other schemes.
+		name = name:sub(7)
+		local stat = uv.fs_stat(name)
+		if not stat or stat.type ~= "directory" then
+			return nil
+		end
+		name = uv.fs_realpath(name) or vim.fs.normalize(name)
+	elseif vim.bo[buf].buftype ~= "" or name == "" or name:match("^%a[%w+.-]*://") then
 		return nil
 	end
-	local root = vim.fs.root(buf, ".git")
-		or vim.fs.root(buf, { "Cargo.toml", "package.json", "pyproject.toml", "CMakeLists.txt", "Makefile", "go.mod", "pom.xml" })
+
+	local source = is_oil and name or buf
+	local root = vim.fs.root(source, ".git")
+		or vim.fs.root(source, { "Cargo.toml", "package.json", "pyproject.toml", "CMakeLists.txt", "Makefile", "go.mod", "pom.xml" })
 	if not root then
 		local cwd = vim.fn.getcwd()
-		root = vim.startswith(name, cwd == "/" and "/" or cwd .. "/") and cwd or vim.fs.dirname(name)
+		if name == cwd or vim.startswith(name, cwd == "/" and "/" or cwd .. "/") then
+			root = cwd
+		else
+			root = is_oil and name or vim.fs.dirname(name)
+		end
 	end
 	return uv.fs_realpath(root) or vim.fs.normalize(root)
 end
@@ -270,7 +285,7 @@ function M.setup()
 
 	local function switch()
 		local buf = vim.api.nvim_get_current_buf()
-		local project = project_for(buf)
+		local project = M.project_for(buf)
 		projects[buf] = project
 		if clock.project ~= project then
 			clock:switch(project, time())
@@ -279,6 +294,16 @@ function M.setup()
 
 	vim.api.nvim_create_autocmd({ "BufEnter", "BufFilePost", "DirChanged", "WinEnter" }, {
 		group = group, callback = switch,
+	})
+	vim.api.nvim_create_autocmd("User", {
+		group = group, pattern = "OilEnter", callback = function(args)
+			local buf = args.data and args.data.buf
+			if buf == vim.api.nvim_get_current_buf() then
+				switch()
+			elseif buf and vim.api.nvim_buf_is_valid(buf) then
+				projects[buf] = M.project_for(buf)
+			end
+		end,
 	})
 	vim.api.nvim_create_autocmd("BufWipeout", {
 		group = group, callback = function(args)
