@@ -120,6 +120,8 @@ else
     alias t="echo 'Déjà dans une session tmux'"
 fi
 
+alias tsw='tmux switch-client -t'
+
 if [[ -z "$KITTY_WINDOW_ID" ]]; then
     alias k="kitty --detach && exit"
 else
