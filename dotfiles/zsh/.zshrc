@@ -181,6 +181,11 @@ studio() {
     [[ -f "$bin" ]] && "$bin" "$target" >/dev/null 2>&1 & disown || echo "Android Studio not found."
 }
 
+ida() {
+    env -u LD_LIBRARY_PATH -u QT_PLUGIN_PATH \
+        "$HOME/ida-free-9.5/ida" "$@"
+}
+
 cpnew() {
     local dest="$PWD/$1"
     mkdir -p "$dest" || return 1
