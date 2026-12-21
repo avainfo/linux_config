@@ -186,6 +186,21 @@ ida() {
         "$HOME/ida-free-9.5/ida" "$@"
 }
 
+htd() {
+    if (( $# != 1 )); then
+        print -u2 'Usage: htd <hexadecimal>'
+        return 2
+    fi
+
+    local hex="${1#0[xX]}"
+    if [[ -z "$hex" || "$hex" == *[^0-9a-fA-F]* ]]; then
+        print -u2 'htd: invalid hexadecimal value'
+        return 2
+    fi
+
+    command python3 -c 'import sys; print(int(sys.argv[1], 16))' "$hex"
+}
+
 cpnew() {
     local dest="$PWD/$1"
     mkdir -p "$dest" || return 1
