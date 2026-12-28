@@ -120,6 +120,17 @@ else
     alias t="echo 'Déjà dans une session tmux'"
 fi
 
+# Switch to a session and detach every other tmux client.
+unalias tsw 2>/dev/null
+tsw() {
+    if (( $# != 1 )); then
+        print -u2 "Usage: tsw <session>"
+        return 1
+    fi
+
+    tmux switch-client -t "$1" \; detach-client -a
+}
+
 if [[ -z "$KITTY_WINDOW_ID" ]]; then
     alias k="kitty --detach && exit"
 else
@@ -168,6 +179,26 @@ studio() {
     command -v realpath >/dev/null 2>&1 && target="$(realpath -m -- "$target")"
     local bin="$HOME/.local/share/JetBrains/Toolbox/apps/android-studio/bin/studio"
     [[ -f "$bin" ]] && "$bin" "$target" >/dev/null 2>&1 & disown || echo "Android Studio not found."
+}
+
+ida() {
+    env -u LD_LIBRARY_PATH -u QT_PLUGIN_PATH \
+        "$HOME/ida-free-9.5/ida" "$@"
+}
+
+htd() {
+    if (( $# != 1 )); then
+        print -u2 'Usage: htd <hexadecimal>'
+        return 2
+    fi
+
+    local hex="${1#0[xX]}"
+    if [[ -z "$hex" || "$hex" == *[^0-9a-fA-F]* ]]; then
+        print -u2 'htd: invalid hexadecimal value'
+        return 2
+    fi
+
+    command python3 -c 'import sys; print(int(sys.argv[1], 16))' "$hex"
 }
 
 cpnew() {
