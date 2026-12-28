@@ -1,7 +1,7 @@
 return {
 	{
 		"danymat/neogen",
-		dependencies = "nvim-treesitter/nvim-treesitter",
+		dependencies = { require("config.treesitter").dependency() },
 		config = function()
 			require("neogen").setup({
 				enabled = true,

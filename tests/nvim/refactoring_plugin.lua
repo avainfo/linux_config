@@ -1,5 +1,6 @@
--- Smoke-test the pinned refactoring.nvim integration on Neovim 0.11.7.
+-- Smoke-test the pinned refactoring.nvim integration.
 -- CI supplies REFACTOR_PLUGIN_DIR and ASYNC_PLUGIN_DIR.
+vim.opt.runtimepath:prepend(vim.fn.getcwd() .. "/dotfiles/nvim")
 local spec = dofile("dotfiles/nvim/lua/plugins/refactoring.lua")[1]
 assert(spec.commit == "3c87abd5b1786cb0cf4810ac435211fac52a4a35")
 assert(spec.keys[1][1] == "<leader>re" and spec.keys[1].mode == "x")
@@ -18,5 +19,5 @@ assert(ok, tostring(plugin))
 assert(type(plugin.extract_func) == "function")
 assert(plugin.extract_func({ input = { "print_process" } }) == "g@")
 
-print("Neovim 0.11 refactoring plugin integration smoke-test passed")
+print("Neovim refactoring plugin integration smoke-test passed")
 vim.cmd.quitall({ bang = true })

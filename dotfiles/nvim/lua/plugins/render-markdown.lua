@@ -2,7 +2,7 @@ return {
 	{
 		"MeanderingProgrammer/render-markdown.nvim",
 		dependencies = {
-			"nvim-treesitter/nvim-treesitter",
+			require("config.treesitter").dependency(),
 		},
 		lazy = false,
 		config = function()
