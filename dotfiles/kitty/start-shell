@@ -1,12 +1,20 @@
-#!/usr/bin/env bash
+#!/bin/sh
 
-OS="$(uname -s)"
+# Homebrew PATH on macOS
+if [ "$(uname -s)" = "Darwin" ]; then
+    export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+fi
 
-if [ "$OS" = "Darwin" ]; then
-    # macOS : éviter la logique tmux fragile qui fait crasher kitty
+unset TMUX TMUX_PANE
+
+if ! command -v tmux >/dev/null 2>&1; then
     exec zsh -l
 fi
 
-# Linux : garder ton comportement actuel
-SESSION_COUNT="$(tmux list-sessions 2>/dev/null | wc -l | tr -d ' ')"
-exec zsh -lc "tmux new-session -s tmux${SESSION_COUNT}"
+i=0
+
+while tmux has-session -t "=tmux${i}" 2>/dev/null; do
+    i=$((i + 1))
+done
+
+tmux new-session -s "tmux${i}" || exec zsh -l

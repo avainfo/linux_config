@@ -650,3 +650,4 @@ fi
 # Disable shell completion sounds
 unsetopt LIST_BEEP
 unsetopt BEEP
+export PATH="$PATH:/usr/local/opt/llvm/bin"
