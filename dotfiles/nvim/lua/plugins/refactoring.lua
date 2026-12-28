@@ -5,7 +5,7 @@ return {
 		commit = "3c87abd5b1786cb0cf4810ac435211fac52a4a35",
 		dependencies = {
 			"lewis6991/async.nvim",
-			"nvim-treesitter/nvim-treesitter",
+			require("config.treesitter").dependency(),
 		},
 		keys = {
 			-- Visual selection -> Space r e -> name the new function -> Enter.
