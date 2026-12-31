@@ -186,6 +186,19 @@ ida() {
         "$HOME/ida-free-9.5/ida" "$@"
 }
 
+pwndbg-linux() {
+    docker run --rm -it \
+        --pull=never \
+        --platform linux/amd64 \
+        --cap-add=SYS_PTRACE \
+        --network none \
+        -v "$PWD:/work:ro" \
+        -v "$HOME/re/tools/pwndbg-linux/pwndbg:/opt/pwndbg:ro" \
+        -w /work \
+        ubuntu:latest \
+        /opt/pwndbg/bin/pwndbg "$@"
+}
+
 htd() {
     if (( $# != 1 )); then
         print -u2 'Usage: htd <hexadecimal>'
