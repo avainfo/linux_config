@@ -186,6 +186,28 @@ ida() {
         "$HOME/ida-free-9.5/ida" "$@"
 }
 
+# macOS: launch Ghidra with PyGhidra without altering the interactive shell.
+if [[ "$OSTYPE" == darwin* ]]; then
+    ghidra() {
+        (
+            local venv="$HOME/re/.venv312"
+            export GHIDRA_INSTALL_DIR="$HOME/re/tools/ghidra"
+
+            if [[ ! -r "$venv/bin/activate" || ! -x "$venv/bin/python3" ]]; then
+                print -u2 "ghidra: Python environment not found or incomplete: $venv"
+                return 1
+            fi
+            if [[ ! -x "$GHIDRA_INSTALL_DIR/support/pyghidraRun" ]]; then
+                print -u2 "ghidra: PyGhidra launcher not found: $GHIDRA_INSTALL_DIR/support/pyghidraRun"
+                return 1
+            fi
+
+            source "$venv/bin/activate" || return 1
+            exec "$GHIDRA_INSTALL_DIR/support/pyghidraRun" "$@"
+        )
+    }
+fi
+
 pwndbg-linux() {
     docker run --rm -it \
         --pull=never \
