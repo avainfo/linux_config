@@ -31,10 +31,13 @@ return {
 			})
 
 			local common = require("config.lsp")
-			local capabilities = common.capabilities()
-			capabilities.workspace.didChangeWatchedFiles.dynamicRegistration = true
-			-- Match luau-lsp.nvim's push-diagnostics workaround.
-			capabilities.textDocument.diagnostic = vim.NIL
+			-- Merge rather than indexing optional capabilities: some clients
+			-- only provide a partial table (e.g. completion from nvim-cmp).
+			local capabilities = vim.tbl_deep_extend("force", common.capabilities(), {
+				workspace = { didChangeWatchedFiles = { dynamicRegistration = true } },
+				-- Match luau-lsp.nvim's push-diagnostics workaround.
+				textDocument = { diagnostic = vim.NIL },
+			})
 			vim.lsp.config("luau-lsp", {
 				capabilities = capabilities,
 				on_attach = function(client, bufnr)

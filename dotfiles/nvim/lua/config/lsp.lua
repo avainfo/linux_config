@@ -5,7 +5,8 @@ function M.capabilities()
 	local ok, cmp_nvim_lsp = pcall(require, "cmp_nvim_lsp")
 
 	if ok then
-		capabilities = cmp_nvim_lsp.default_capabilities(capabilities)
+		-- cmp-nvim-lsp returns completion capabilities, not the full LSP table.
+		capabilities = vim.tbl_deep_extend("force", capabilities, cmp_nvim_lsp.default_capabilities())
 	end
 
 	return capabilities
