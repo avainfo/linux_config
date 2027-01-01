@@ -9,6 +9,7 @@ local parsers = {
 	"javascript",
 	"jsdoc",
 	"lua",
+	"luau",
 	"markdown",
 	"markdown_inline",
 	"python",

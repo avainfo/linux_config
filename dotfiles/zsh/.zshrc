@@ -717,3 +717,10 @@ fi
 unsetopt LIST_BEEP
 unsetopt BEEP
 export PATH="$PATH:/usr/local/opt/llvm/bin"
+
+# Roblox tooling is optional and installed outside Homebrew/Mason.
+[[ -d "$HOME/.rokit/bin" ]] && path=("$HOME/.rokit/bin" $path)
+# On macOS, prefer rustup and native Cargo tools over Homebrew Rust and Rokit Selene.
+if [[ "$OSTYPE" == darwin* && -x "$HOME/.cargo/bin/rustup" ]]; then
+    path=("$HOME/.cargo/bin" $path)
+fi

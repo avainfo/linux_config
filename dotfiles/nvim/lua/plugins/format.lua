@@ -55,8 +55,18 @@ return {
 					end,
 					rust = { "rustfmt" },
 					lua = { "stylua" },
+					luau = { "stylua_luau" },
 				},
 				formatters = {
+					stylua_luau = {
+						inherit = "stylua",
+						-- Prefer the project-aware Rokit launcher over Mason for Roblox.
+						command = function()
+							local rokit = vim.fn.expand("~/.rokit/bin/stylua")
+							return vim.fn.executable(rokit) == 1 and rokit or "stylua"
+						end,
+						prepend_args = { "--syntax", "luau" },
+					},
 					ruff_42_format = {
 						inherit = "ruff_format",
 						prepend_args = function(_, ctx)

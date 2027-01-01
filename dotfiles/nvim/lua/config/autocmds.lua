@@ -2,7 +2,21 @@ local filetypes = vim.api.nvim_create_augroup("AvaFiletypes", { clear = true })
 
 
 vim.filetype.add({
+	extension = {
+		luau = "luau",
+		lua = function(path)
+			-- Rojo also supports .lua scripts. Keep normal Lua and Neovim's
+			-- project configuration on lua_ls, even inside a Roblox project.
+			if vim.fs.basename(path) ~= ".nvim.lua" and vim.fs.root(path, function(name)
+				return name:match(".+%.project%.json$") ~= nil
+			end) then
+				return "luau"
+			end
+			return "lua"
+		end,
+	},
 	filename = {
+		[".luaurc"] = "jsonc",
 		["compose.yml"] = "yaml.docker-compose",
 		["compose.yaml"] = "yaml.docker-compose",
 		["docker-compose.yml"] = "yaml.docker-compose",
@@ -12,6 +26,17 @@ vim.filetype.add({
 		[".*/compose%..*%.ya?ml"] = "yaml.docker-compose",
 		[".*/docker%-compose%..*%.ya?ml"] = "yaml.docker-compose",
 	},
+})
+
+vim.api.nvim_create_autocmd("FileType", {
+	group = filetypes,
+	pattern = "luau",
+	callback = function()
+		vim.opt_local.cindent = false
+		vim.opt_local.smartindent = false
+		vim.opt_local.autoindent = true
+		vim.opt_local.commentstring = "-- %s"
+	end,
 })
 
 vim.api.nvim_create_autocmd("FileType", {

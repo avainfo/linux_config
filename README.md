@@ -106,3 +106,4 @@ Check the `docs/` folder for more details:
 - [Automatic MIT Headers in Neovim](docs/neovim-headers.md)
 - [Tmux Workspaces: dv / dh / ts](docs/tmux-workspaces.md)
 - [Neovim Coding Time](docs/neovim-time-tracker.md)
+- [Neovim Roblox / Luau](docs/neovim-luau.md)
